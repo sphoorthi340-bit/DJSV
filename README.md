@@ -35,3 +35,7 @@ npm test
 The test suite covers core domain rules and isolated integration flows for registration, payment precision and concurrency, date validation, garment/profile matching, date filters, notification readiness and duplicates, formula-safe CSV, origin checks and cross-shop isolation. See [`plan.md`](plan.md) for the data model, API contracts, security posture and a college-demo script. See [`TODO.md`](TODO.md) for completed scope and known limitations.
 
 WhatsApp remains click-to-chat only: StitchFlow does not claim that a customer received a message without a real provider integration. Payment history is auditable and not silently deleted.
+
+### Continued verification (2026-12-17)
+
+The existing tailor-first review branch is preserved in PR #1. All seven tests and JavaScript syntax checks were rerun successfully on Node 24.22.3. Compatible lockfile updates remove the three reported dependency advisories; `npm audit` reports zero findings for this lockfile. CI runs the existing isolated tests on Node 22. No production session store or deployment was configured. The session-store and reverse-proxy limits documented above still apply.
