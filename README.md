@@ -1,5 +1,7 @@
 # StitchFlow
 
+[Open a fictional guest shop](https://stitchflow-guest-demo.onrender.com/) · [How it works](https://sphoorthi340-bit.github.io/Tech-Portfolio-Website/projects/stitch/)
+
 StitchFlow is a small-business tailoring workspace for customer records, garment measurements, order progress, payment ledgers and practical shop operations. It is designed for local shops that need a reliable digital measurement book without losing the speed of a paper diary.
 
 ## Run locally
@@ -65,7 +67,7 @@ flowchart LR
 
 Retrying a payment with the same idempotency key returns its original result. Reusing the key with another body is rejected. The original immediate transaction still checks the current balance before writing; concurrent overpayment is rejected. Snapshot values stay attached to the order when a customer or later measurement changes.
 
-Eight local Node tests pass, including guest separation, known cross-shop denial, disabled external notifications/registration, replay-safe payments, overpayment, reset and expiry. Existing workflow tests also cover snapshots, amount precision and exports. Browser captures use actual running Express workflows at 1440 and 390 px emulation. Production proxy cookies, restart behavior and public visitor isolation must additionally pass on the selected host.
+Eight local Node tests pass, including guest separation, known cross-shop denial, disabled external notifications/registration, replay-safe payments, overpayment, reset and expiry. Existing workflow tests also cover snapshots, amount precision and exports. Browser captures use actual running Express workflows at 1440 and 390 px emulation. Production proxy cookies, restart behavior and public visitor isolation were verified on the free Render host for cookie flags, guest separation, payments and reset; natural host sleep/wake was observed. A full created-order/receipt browser walkthrough is recorded separately.
 
 ### Free deployment and rollback
 
