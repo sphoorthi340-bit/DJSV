@@ -74,3 +74,7 @@ Eight local Node tests pass, including guest separation, known cross-shop denial
 `render.yaml` defines an isolated Free Node 22 service. `SESSION_SECRET` is generated in provider settings; never commit its value. Set `TRUST_PROXY=1` behind Render TLS. The SQLite path is disposable. Free services sleep after 15 idle minutes and lose local files on sleep/restart/redeploy; start a fresh sample shop after waking. There is no durable-business-use promise. Monthly workspace allowance is shared (750 free instance hours; bandwidth and build limits also apply). Account inventory on 2026-12-20 showed Hobby, no card, zero service usage and no pending charges. Do not add a payment method, paid disk or paid instance. Never send keepalive traffic.
 
 Roll back to the preceding reviewed commit in the host deployment history. This demo is separate from any real shop deployment. Source: `server/demo.js`, existing ownership/payment routes in `server/index.js`, and `test/demo.test.js`.
+
+Old record links after guest expiry or host restart return to the guest entry screen. Missing records show a recoverable message with an overview link. No persistent customer storage is promised.
+
+Regression check with a running demo host: `DEMO_TEST_URL=http://127.0.0.1:3210 npm run test:browser`. Install Playwright Chromium first, or set `CHROMIUM_PATH` to a compatible local Chromium. The check covers expired sessions and recoverable missing-record navigation.
