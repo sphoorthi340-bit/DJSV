@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: stitchflow-guest-demo
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "1"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: STITCHFLOW_DB
+        value: /tmp/stitchflow-guest.sqlite
+      - key: SESSION_SECRET
+        generateValue: true
