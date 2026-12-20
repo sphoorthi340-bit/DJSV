@@ -39,3 +39,36 @@ WhatsApp remains click-to-chat only: StitchFlow does not claim that a customer r
 ### Continued verification (2026-12-17)
 
 The existing tailor-first review branch is preserved in PR #1. All seven tests and JavaScript syntax checks were rerun successfully on Node 24.22.3. Compatible lockfile updates remove the three reported dependency advisories; `npm audit` reports zero findings for this lockfile. CI runs the existing isolated tests on Node 22. No production session store or deployment was configured. The session-store and reverse-proxy limits documented above still apply.
+
+## Guest showcase mode
+
+![Real guest shop overview](docs/preview/stitchflow-1440.png)
+
+Start a fictional shop, inspect its pending fitting and overdue order, and record a simulated partial payment. The normal Express/SQLite workflows remain available outside explicit demo mode.
+
+```sh
+npm ci
+DEMO_MODE=1 STITCHFLOW_DB=./data/guest-only.sqlite npm start
+```
+
+Use a separate disposable database. This mode disables password registration/sign-in and external messages, creates one shop per session, expires each shop after one hour, and caps the service at 30 active guest shops and 100 combined customer/order/payment/measurement rows per shop. Request bodies are capped at 16 KB. Session cookies remain HttpOnly and SameSite=Lax, with Secure enabled behind the configured production proxy. Do not enter personal or business data. Payments are ledger entries only; no money moves.
+
+```mermaid
+flowchart LR
+  Browser[Guest browser cookie] --> Express[Express ownership checks]
+  Express --> Shop[Isolated fictional shop]
+  Shop --> SQLite[Disposable SQLite]
+  Order[Order creation] --> Snapshot[Immutable measurement snapshot]
+  Payment[Simulated payment / integer paise] --> Transaction[Immediate transaction and idempotency key]
+  Transaction --> SQLite
+```
+
+Retrying a payment with the same idempotency key returns its original result. Reusing the key with another body is rejected. The original immediate transaction still checks the current balance before writing; concurrent overpayment is rejected. Snapshot values stay attached to the order when a customer or later measurement changes.
+
+Eight local Node tests pass, including guest separation, known cross-shop denial, disabled external notifications/registration, replay-safe payments, overpayment, reset and expiry. Existing workflow tests also cover snapshots, amount precision and exports. Browser captures use actual running Express workflows at 1440 and 390 px emulation. Production proxy cookies, restart behavior and public visitor isolation must additionally pass on the selected host.
+
+### Free deployment and rollback
+
+`render.yaml` defines an isolated Free Node 22 service. `SESSION_SECRET` is generated in provider settings; never commit its value. Set `TRUST_PROXY=1` behind Render TLS. The SQLite path is disposable. Free services sleep after 15 idle minutes and lose local files on sleep/restart/redeploy; start a fresh sample shop after waking. There is no durable-business-use promise. Monthly workspace allowance is shared (750 free instance hours; bandwidth and build limits also apply). Account inventory on 2026-12-20 showed Hobby, no card, zero service usage and no pending charges. Do not add a payment method, paid disk or paid instance. Never send keepalive traffic.
+
+Roll back to the preceding reviewed commit in the host deployment history. This demo is separate from any real shop deployment. Source: `server/demo.js`, existing ownership/payment routes in `server/index.js`, and `test/demo.test.js`.

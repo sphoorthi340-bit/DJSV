@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {spawn} from 'node:child_process';import {mkdtemp,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';
+test('guest isolation, bounded demo, retry-safe payments, reset and expiry',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'stitch-demo-')),port=3700+Math.floor(Math.random()*100);const proc=spawn(process.execPath,['server/index.js'],{env:{...process.env,PORT:String(port),DEMO_MODE:'1',DEMO_TTL_MS:'3500',STITCHFLOW_DB:join(dir,'demo.sqlite')},stdio:'ignore'});const base=`http://127.0.0.1:${port}`;
+ async function req(path,body,cookie,headers={}){const r=await fetch(base+'/api'+path,{method:body?'POST':'GET',headers:{'content-type':'application/json',...(cookie?{cookie}:{}),...headers},body:body?JSON.stringify(body):undefined});return {status:r.status,cookie:r.headers.get('set-cookie')?.split(';')[0],data:await r.json()};}
+ try{for(let i=0;i<60;i++){try{if((await fetch(base+'/api/health')).ok)break;}catch{}await new Promise(r=>setTimeout(r,50));}
+ const a=await req('/demo/start',{}),b=await req('/demo/start',{});assert.equal(a.status,201);assert.notEqual(a.data.user.shopId,b.data.user.shopId);
+ const orders=await req('/orders',null,a.cookie);assert.equal(orders.data.length,3);const order=orders.data[0];assert.equal((await req(`/orders/${order.id}`,null,b.cookie)).status,404);assert.equal((await req('/auth/register',{})).status,403);assert.equal((await req(`/orders/${order.id}/notifications`,{purpose:'Fitting Ready'},a.cookie)).status,403);
+ const headers={'Idempotency-Key':'test-payment-unique'};const body={amount:'100.01',method:'Cash'};const one=await req(`/orders/${order.id}/payments`,body,a.cookie,headers),retry=await req(`/orders/${order.id}/payments`,body,a.cookie,headers);assert.equal(one.status,201);assert.deepEqual(one.data,retry.data);assert.equal((await req(`/orders/${order.id}/payments`,{amount:'99999',method:'Cash'},a.cookie,{'Idempotency-Key':'overpay-unique'})).status,400);
+ const reset=await req('/demo/reset',{},a.cookie);assert.equal(reset.status,201);assert.notEqual(reset.data.user.shopId,a.data.user.shopId);assert.equal((await req(`/orders/${order.id}`,null,reset.cookie)).status,404);assert.equal((await req('/orders',null,b.cookie)).data.length,3);
+ await new Promise(r=>setTimeout(r,3600));assert.equal((await req('/orders',null,b.cookie)).status,401);
+ }finally{proc.kill();await new Promise(r=>proc.once('exit',r));await rm(dir,{recursive:true,force:true});}
+});

@@ -1,3 +1,4 @@
+import {installDemo, DEMO} from './demo.js';
 import express from 'express';
 import session from 'express-session';
 import bcrypt from 'bcryptjs';
@@ -12,8 +13,10 @@ const configuredSecret = process.env.SESSION_SECRET || '';
 if (isProduction && configuredSecret.length < 32) throw new Error('SESSION_SECRET must be configured with at least 32 characters in production.');
 const sessionSecret = configuredSecret || 'local-only-development-secret-change-me';
 if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
-app.use(express.json({ limit: '1mb' }));
-app.use(session({ secret: sessionSecret, resave: false, saveUninitialized: false, rolling: true, cookie: { httpOnly: true, sameSite: 'lax', secure: isProduction, maxAge: 1000 * 60 * 60 * 12 } }));
+app.use(express.json({ limit: DEMO ? '16kb' : '1mb' }));
+const sessionStore = new session.MemoryStore();
+setInterval(() => { sessionStore.all((err, sessions) => { if (!err) for (const [id, value] of Object.entries(sessions || {})) if (new Date(value.cookie.expires).getTime() <= Date.now()) sessionStore.destroy(id, () => {}); }); }, 300000).unref();
+app.use(session({ store: sessionStore, secret: sessionSecret, resave: false, saveUninitialized: false, rolling: true, cookie: { httpOnly: true, sameSite: 'lax', secure: isProduction, maxAge: DEMO ? 1000 * 60 * 60 : 1000 * 60 * 60 * 12 } }));
 app.use(express.static(join(__dirname, '..', 'public')));
 
 const fail = (res, status, message, details = {}) => res.status(status).json({ error: message, details });
@@ -35,6 +38,7 @@ const formatDate = value => value ? new Intl.DateTimeFormat('en-IN', { timeZone:
 const notificationMessage = (order, purpose) => purpose === 'Fitting Ready' ? `Hello ${order.customer_name}, your garment for order ${order.reference} is ready for fitting at ${order.shop_name}.${order.fitting_date ? ` Your fitting date is ${formatDate(order.fitting_date)}.` : ''} Please contact us if you need to reschedule. Thank you!` : `Hello ${order.customer_name}, your order ${order.reference} is ready for pickup at ${order.shop_name}. Please contact us if you need any assistance. Thank you!`;
 const notificationResponse = row => ({ ...row, whatsapp_url: `https://wa.me/${row.destination_phone}?text=${encodeURIComponent(row.message)}` });
 
+installDemo(app, {validOrigin,rateLimitAuth,regenerate,fail});
 app.use('/api/auth', validOrigin);
 app.get('/api/health', (req, res) => res.json({ ok: true, today: todayIST() }));
 app.post('/api/auth/register', rateLimitAuth, async (req, res) => {
