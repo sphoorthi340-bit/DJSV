@@ -8,12 +8,16 @@
     "dev": "node --watch server/index.js",
     "start": "node server/index.js",
     "test": "node --test",
-    "check": "node --check server/index.js && node --check server/db.js && node --check public/app.js"
+    "check": "node --check server/index.js && node --check server/db.js && node --check public/app.js",
+    "test:browser": "node tools/check-browser.cjs"
   },
   "dependencies": {
+    "bcryptjs": "^2.4.3",
     "better-sqlite3": "^11.7.0",
     "express": "^4.21.2",
-    "express-session": "^1.18.1",
-    "bcryptjs": "^2.4.3"
+    "express-session": "^1.18.1"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
   }
 }
