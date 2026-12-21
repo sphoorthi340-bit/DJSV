@@ -1,6 +1,10 @@
 # StitchFlow
 
-[Open a fictional guest shop](https://stitchflow-guest-demo.onrender.com/) · [How it works](https://sphoorthi340-bit.github.io/Tech-Portfolio-Website/projects/stitch/)
+A tailoring workspace for measurements and orders, demonstrated with disposable fictional shop data.
+
+[Open a fictional guest shop](https://stitchflow-guest-demo.onrender.com/) · [How it works](https://sphoorthi340-bit.github.io/Tech-Portfolio-Website/projects/stitch/) · [All eight demos](https://sphoorthi340-bit.github.io/Tech-Portfolio-Website/#projects)
+
+Free hosting may sleep. Open deliberately and allow time to wake. [Inspect the captured guest shop](docs/preview/stitchflow-1440.png) immediately; then explore a sample customer and their measurement snapshot. No real payments or messages.
 
 StitchFlow is a small-business tailoring workspace for customer records, garment measurements, order progress, payment ledgers and practical shop operations. It is designed for local shops that need a reliable digital measurement book without losing the speed of a paper diary.
 
